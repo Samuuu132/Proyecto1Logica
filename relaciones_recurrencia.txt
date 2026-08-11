@@ -1,0 +1,419 @@
+PROYECTO 1: LÓGICA MATEMÁTICA
+RESOLUCIÓN DE RELACIONES DE RECURRENCIA
+
+================================================================================
+1. COMPLEJIDAD O(lg(n)) - DIVISIÓN SUCESIVA
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_log_n(n):
+        count = 0
+        i = n
+        while i > 1:
+            i = i // 2
+            count += 1
+        return count
+
+Relación de Recurrencia:
+    T(n) = T(n/2) + 1
+    T(1) = 1
+
+Resolución por el Método del Árbol de Recursión:
+
+    Nivel 0: T(n)       → costo = 1
+    Nivel 1: T(n/2)     → costo = 1
+    Nivel 2: T(n/4)     → costo = 1
+    Nivel 3: T(n/8)     → costo = 1
+    ...
+    Nivel k: T(n/2^k)   → costo = 1
+
+    El árbol termina cuando n/2^k = 1, es decir:
+        n/2^k = 1
+        n = 2^k
+        k = log₂(n)
+
+    El árbol tiene profundidad k = log₂(n), y en cada nivel se realiza
+    exactamente 1 operación.
+
+    Costo total = Σ(i=0 hasta k) 1 = k + 1 = log₂(n) + 1
+
+    Descartando la constante:
+    T(n) = log₂(n) + 1 ∈ O(log₂(n))
+
+Complejidad Final: T(n) = O(lg(n))
+
+
+================================================================================
+2. COMPLEJIDAD O(n) - RECORRIDO LINEAL
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_n(n):
+        count = 0
+        for i in range(n):
+            count += 1
+        return count
+
+Relación de Recurrencia:
+    T(n) = T(n-1) + 1
+    T(1) = 1
+
+Resolución por Sustitución Hacia Atrás:
+
+    T(n) = T(n-1) + 1
+
+    Sustituimos T(n-1):
+    T(n) = [T(n-2) + 1] + 1 = T(n-2) + 2
+
+    Sustituimos T(n-2):
+    T(n) = [T(n-3) + 1] + 2 = T(n-3) + 3
+
+    Patrón general después de k sustituciones:
+    T(n) = T(n-k) + k
+
+    El caso base se alcanza cuando n - k = 1, es decir k = n - 1:
+    T(n) = T(1) + (n - 1)
+    T(n) = 1 + n - 1
+    T(n) = n
+
+Complejidad Final: T(n) = O(n)
+
+
+================================================================================
+3. COMPLEJIDAD O(n·lg(n)) - BUCLE CON DIVISIÓN INTERNA
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_n_log_n(n):
+        count = 0
+        for i in range(n):
+            j = n
+            while j > 1:
+                j = j // 2
+                count += 1
+        return count
+
+Relación de Recurrencia (tipo Merge Sort):
+    T(n) = 2·T(n/2) + n
+    T(1) = 1
+
+Resolución por el Método del Árbol de Recursión:
+
+    Nivel 0:  1 problema de tamaño n       → costo = n
+    Nivel 1:  2 problemas de tamaño n/2    → costo = 2·(n/2) = n
+    Nivel 2:  4 problemas de tamaño n/4    → costo = 4·(n/4) = n
+    Nivel 3:  8 problemas de tamaño n/8    → costo = 8·(n/8) = n
+    ...
+    Nivel k:  2^k problemas de tamaño n/2^k → costo = 2^k·(n/2^k) = n
+
+    El árbol termina cuando n/2^k = 1:
+        k = log₂(n)
+
+    En cada nivel el costo es exactamente n, y hay log₂(n) niveles:
+
+    Costo total = Σ(i=0 hasta log₂(n)) n = n · (log₂(n) + 1)
+    T(n) = n·log₂(n) + n
+
+    El término dominante es n·log₂(n):
+    T(n) ∈ O(n·log₂(n))
+
+Complejidad Final: T(n) = O(n·lg(n))
+
+
+================================================================================
+4. COMPLEJIDAD O(n²) - DOBLE BUCLE ANIDADO
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_n2(n):
+        count = 0
+        for i in range(n):
+            for j in range(n):
+                count += 1
+        return count
+
+Relación de Recurrencia:
+    T(n) = T(n-1) + n
+    T(1) = 1
+
+    (En cada "nivel" del bucle externo, se realizan n operaciones del bucle
+    interno. Reducir el problema de tamaño n a n-1 cuesta n operaciones.)
+
+Resolución por Sustitución Hacia Atrás:
+
+    T(n) = T(n-1) + n
+
+    Sustituimos T(n-1):
+    T(n) = [T(n-2) + (n-1)] + n = T(n-2) + (n-1) + n
+
+    Sustituimos T(n-2):
+    T(n) = [T(n-3) + (n-2)] + (n-1) + n = T(n-3) + (n-2) + (n-1) + n
+
+    Patrón general después de k sustituciones:
+    T(n) = T(n-k) + Σ(i=n-k+1 hasta n) i
+
+    El caso base se alcanza cuando n - k = 1, es decir k = n - 1:
+    T(n) = T(1) + Σ(i=2 hasta n) i
+    T(n) = 1 + [Σ(i=1 hasta n) i] - 1
+    T(n) = Σ(i=1 hasta n) i
+    T(n) = n·(n+1)/2
+    T(n) = n²/2 + n/2
+
+    El término dominante es n²/2:
+    T(n) ∈ O(n²)
+
+Complejidad Final: T(n) = O(n²)
+
+
+================================================================================
+5. COMPLEJIDAD O(n³) - TRIPLE BUCLE ANIDADO
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_n3(n):
+        count = 0
+        for i in range(n):
+            for j in range(n):
+                for k in range(n):
+                    count += 1
+        return count
+
+Relación de Recurrencia:
+    T(n) = T(n-1) + n²
+    T(1) = 1
+
+    (En cada iteración del bucle externo, se ejecutan los dos bucles internos
+    que cuestan n² operaciones. Reducir de n a n-1 cuesta n² operaciones.)
+
+Resolución por Sustitución Hacia Atrás:
+
+    T(n) = T(n-1) + n²
+
+    Sustituimos T(n-1):
+    T(n) = [T(n-2) + (n-1)²] + n² = T(n-2) + (n-1)² + n²
+
+    Sustituimos T(n-2):
+    T(n) = T(n-3) + (n-2)² + (n-1)² + n²
+
+    Patrón general después de k sustituciones:
+    T(n) = T(n-k) + Σ(i=n-k+1 hasta n) i²
+
+    El caso base se alcanza cuando n - k = 1, es decir k = n - 1:
+    T(n) = T(1) + Σ(i=2 hasta n) i²
+    T(n) = 1 + [Σ(i=1 hasta n) i²] - 1
+    T(n) = Σ(i=1 hasta n) i²
+    T(n) = n·(n+1)·(2n+1)/6
+
+    Expandiendo:
+    T(n) = (2n³ + 3n² + n)/6
+
+    El término dominante es 2n³/6 = n³/3:
+    T(n) ∈ O(n³)
+
+Complejidad Final: T(n) = O(n³)
+
+
+================================================================================
+6. COMPLEJIDAD O(n¹⁰) - DIEZ BUCLES ANIDADOS
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_n10(n):
+        count = 0
+        for i1 in range(n):
+            for i2 in range(n):
+                for i3 in range(n):
+                    for i4 in range(n):
+                        for i5 in range(n):
+                            for i6 in range(n):
+                                for i7 in range(n):
+                                    for i8 in range(n):
+                                        for i9 in range(n):
+                                            for i10 in range(n):
+                                                count += 1
+        return count
+
+Relación de Recurrencia:
+    T(n) = T(n-1) + n⁹
+    T(1) = 1
+
+    (En cada iteración del bucle más externo, se ejecutan los 9 bucles internos
+    restantes que cuestan n⁹ operaciones.)
+
+Resolución por Sustitución Hacia Atrás:
+
+    T(n) = T(n-1) + n⁹
+
+    Sustituimos T(n-1):
+    T(n) = [T(n-2) + (n-1)⁹] + n⁹ = T(n-2) + (n-1)⁹ + n⁹
+
+    Patrón general después de k sustituciones:
+    T(n) = T(n-k) + Σ(i=n-k+1 hasta n) i⁹
+
+    El caso base se alcanza cuando n - k = 1, es decir k = n - 1:
+    T(n) = T(1) + Σ(i=2 hasta n) i⁹
+    T(n) = 1 + Σ(i=1 hasta n) i⁹ - 1
+    T(n) = Σ(i=1 hasta n) i⁹
+
+    Por la fórmula de la suma de potencias, se sabe que:
+    Σ(i=1 hasta n) i⁹ es un polinomio de grado 10 en n.
+
+    El término dominante es n¹⁰/10:
+    T(n) ∈ O(n¹⁰)
+
+Complejidad Final: T(n) = O(n¹⁰)
+
+Nota: Esta complejidad es extremadamente costosa. Solo es viable para n ≤ 4.
+
+
+================================================================================
+7. COMPLEJIDAD O(n!) - GENERACIÓN DE PERMUTACIONES
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_factorial(n):
+        count = 0
+        arr = list(range(n))
+
+        def permutar(inicio):
+            nonlocal count
+            if inicio == len(arr):
+                count += 1
+                return
+            for i in range(inicio, len(arr)):
+                arr[inicio], arr[i] = arr[i], arr[inicio]
+                permutar(inicio + 1)
+                arr[inicio], arr[i] = arr[i], arr[inicio]
+
+        permutar(0)
+        return count
+
+Relación de Recurrencia:
+    T(n) = n · T(n-1) + 1
+    T(1) = 1
+
+    (Para permutar n elementos, se elige cada uno de los n elementos como
+    primero, y luego se permutan los n-1 restantes. El "+1" es el costo
+    de la operación de intercambio.)
+
+Resolución por Sustitución Hacia Atrás:
+
+    T(n) = n · T(n-1) + 1
+
+    Sustituimos T(n-1):
+    T(n) = n · [(n-1) · T(n-2) + 1] + 1
+    T(n) = n·(n-1) · T(n-2) + n + 1
+
+    Sustituimos T(n-2):
+    T(n) = n·(n-1) · [(n-2) · T(n-3) + 1] + n + 1
+    T(n) = n·(n-1)·(n-2) · T(n-3) + n·(n-1) + n + 1
+
+    Patrón general después de k sustituciones:
+    T(n) = [n·(n-1)·...·(n-k+1)] · T(n-k) + Σ(j=0 hasta k-1) [n·(n-1)·...·(n-j+1)]
+
+    El caso base se alcanza cuando n - k = 1, es decir k = n - 1:
+    T(n) = n! · T(1) + Σ(j=0 hasta n-2) n!/(n-j)!
+    T(n) = n! + Σ(j=0 hasta n-2) n!/(n-j)!
+
+    El término dominante es n!:
+    T(n) ∈ O(n!)
+
+Complejidad Final: T(n) = O(n!)
+
+Nota: n! crece más rápido que cualquier función exponencial.
+Ejemplo: 10! = 3,628,800 mientras que 2¹⁰ = 1,024
+
+
+================================================================================
+8. COMPLEJIDAD O(2ⁿ) - FIBONACCI RECURSIVO
+================================================================================
+
+Algoritmo (Python):
+
+    def algoritmo_2n(n):
+        llamadas = [0]
+
+        def fibonacci(x):
+            llamadas[0] += 1
+            if x <= 1:
+                return x
+            return fibonacci(x - 1) + fibonacci(x - 2)
+
+        fibonacci(n)
+        return llamadas[0]
+
+Relación de Recurrencia:
+    T(n) = T(n-1) + T(n-2) + 1
+    T(1) = 1
+    T(0) = 1
+
+Resolución por el Método de la Ecuación Característica:
+
+    Paso 1: Considerar la parte homogénea de la recurrencia:
+        T(n) = T(n-1) + T(n-2)
+
+    Paso 2: Plantear la ecuación característica.
+        Se propone T(n) = rⁿ como solución:
+        rⁿ = rⁿ⁻¹ + rⁿ⁻²
+
+        Dividiendo entre rⁿ⁻²:
+        r² = r + 1
+        r² - r - 1 = 0
+
+    Paso 3: Resolver usando la fórmula cuadrática:
+        r = (1 ± √5) / 2
+
+        r₁ = φ = (1 + √5) / 2 ≈ 1.618    (proporción áurea)
+        r₂ = ψ = (1 - √5) / 2 ≈ -0.618
+
+    Paso 4: Escribir la solución general:
+        T(n) = A · φⁿ + B · ψⁿ
+
+        donde A y B se determinan con las condiciones iniciales:
+        T(0) = 1: A + B = 1
+        T(1) = 1: A·φ + B·ψ = 1
+
+    Paso 5: Análisis asintótico:
+        Como |ψ| < 1, el término B·ψⁿ → 0 cuando n → ∞.
+        Por lo tanto: T(n) ≈ A · φⁿ
+
+        Dado que φ ≈ 1.618 y φ < 2:
+        φⁿ ≤ 2ⁿ para todo n ≥ 1
+
+        Por lo tanto: T(n) ∈ O(2ⁿ)
+
+    Verificación numérica:
+        T(10) ≈ 177 llamadas,    2¹⁰ = 1,024
+        T(20) ≈ 21,891 llamadas, 2²⁰ = 1,048,576
+        (T(n) crece como φⁿ ≈ 1.618ⁿ, que es O(2ⁿ))
+
+Complejidad Final: T(n) = O(2ⁿ)
+
+
+================================================================================
+RESUMEN DE MÉTODOS DE RESOLUCIÓN UTILIZADOS
+================================================================================
+
+1. Método del Árbol de Recursión:
+   - Usado en: O(lg n) y O(n·lg n)
+   - Visualiza las llamadas recursivas como un árbol
+   - Se suma el costo de todos los niveles
+
+2. Método de Sustitución Hacia Atrás (Telescoping):
+   - Usado en: O(n), O(n²), O(n³), O(n¹⁰) y O(n!)
+   - Se expande la recurrencia sustituyendo repetidamente
+   - Se identifica el patrón general y se sustituye el caso base
+
+3. Método de la Ecuación Característica:
+   - Usado en: O(2ⁿ)
+   - Para recurrencias lineales homogéneas con coeficientes constantes
+   - Se plantea rⁿ como solución y se resuelve la ecuación polinomial
+
+================================================================================
