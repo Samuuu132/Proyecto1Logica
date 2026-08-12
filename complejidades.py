@@ -1,9 +1,9 @@
 import time
 import sys
-import io
-
-# Forzar UTF-8 en la salida para que los caracteres especiales se muestren bien
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+# Usar UTF-8 cuando la terminal lo admite, sin reemplazar stdout. Reemplazarlo
+# impedía capturar la evidencia de ejecución al redirigir la salida a un archivo.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 # ==============================================================================
 # PROYECTO 1: LOGICA MATEMATICA - ANALISIS DE COMPLEJIDAD TEMPORAL
@@ -36,22 +36,39 @@ def algoritmo_n(n):
     return count
 
 # ------------------------------------------------------------------------------
-# 3. O(n*lg(n)) - Bucle lineal con division interna
-# Relacion de recurrencia: T(n) = 2T(n/2) + n, T(1) = 1
+# 3. O(n*lg(n)) - Ordenamiento por mezcla
+# Relacion de recurrencia (n potencia de 2): T(n) = 2T(n/2) + n, T(1) = 0
 # ------------------------------------------------------------------------------
 def algoritmo_n_log_n(n):
-    """n iteraciones externas x log2(n) internas. Operaciones: n*floor(log2(n))"""
-    count = 0
-    for i in range(n):
-        j = n
-        while j > 1:
-            j = j // 2
-            count += 1
+    """Ordena n elementos con Merge Sort y cuenta escrituras durante las mezclas."""
+    def ordenar(datos):
+        if len(datos) <= 1:
+            return datos, 0
+
+        mitad = len(datos) // 2
+        izquierda, costo_izquierda = ordenar(datos[:mitad])
+        derecha, costo_derecha = ordenar(datos[mitad:])
+        mezclados = []
+        i = j = 0
+
+        while i < len(izquierda) and j < len(derecha):
+            if izquierda[i] <= derecha[j]:
+                mezclados.append(izquierda[i])
+                i += 1
+            else:
+                mezclados.append(derecha[j])
+                j += 1
+
+        mezclados.extend(izquierda[i:])
+        mezclados.extend(derecha[j:])
+        return mezclados, costo_izquierda + costo_derecha + len(datos)
+
+    _, count = ordenar(list(range(n, 0, -1)))
     return count
 
 # ------------------------------------------------------------------------------
 # 4. O(n^2) - Doble bucle anidado
-# Relacion de recurrencia: T(n) = T(n-1) + n, T(1) = 1
+# Relacion exacta del contador: T(n) = T(n-1) + 2n - 1, T(0) = 0
 # ------------------------------------------------------------------------------
 def algoritmo_n2(n):
     """Dos bucles anidados de n. Operaciones: n^2"""
@@ -63,7 +80,7 @@ def algoritmo_n2(n):
 
 # ------------------------------------------------------------------------------
 # 5. O(n^3) - Triple bucle anidado (Multiplicacion de matrices)
-# Relacion de recurrencia: T(n) = T(n-1) + n^2, T(1) = 1
+# Relacion exacta del contador: T(n) = T(n-1) + 3n^2 - 3n + 1, T(0) = 0
 # ------------------------------------------------------------------------------
 def algoritmo_n3(n):
     """Tres bucles anidados de n. Operaciones: n^3"""
@@ -76,7 +93,7 @@ def algoritmo_n3(n):
 
 # ------------------------------------------------------------------------------
 # 6. O(n^10) - Diez bucles anidados
-# Relacion de recurrencia: T(n) = T(n-1) + n^9, T(1) = 1
+# Relacion exacta del contador: T(n) = T(n-1) + n^10 - (n-1)^10, T(0) = 0
 # ------------------------------------------------------------------------------
 def algoritmo_n10(n):
     """Diez bucles anidados de n. Operaciones: n^10"""
@@ -96,7 +113,7 @@ def algoritmo_n10(n):
 
 # ------------------------------------------------------------------------------
 # 7. O(n!) - Generacion de todas las permutaciones
-# Relacion de recurrencia: T(n) = n*T(n-1) + 1, T(1) = 1
+# Relacion del número de permutaciones: T(n) = n*T(n-1), T(0) = 1
 # ------------------------------------------------------------------------------
 def algoritmo_factorial(n):
     """
@@ -236,8 +253,8 @@ def main():
     print("  RESUMEN: VERIFICACION NUMERICA DE COMPLEJIDADES")
     print(f"{'=' * 80}")
     print()
-    print("  Complejidad   | n=10 ops      | n=20 ops       | Crece como")
-    print("  " + "-" * 72)
+    print("  Complejidad   | n inicial / ops | n final / ops   | Crece como")
+    print("  " + "-" * 78)
 
     datos = [
         ("O(lg n)",      algoritmo_log_n,   10, 20, "log2(n)"),
@@ -252,7 +269,7 @@ def main():
     for nombre, algo, n1, n2, crece in datos:
         r1, _ = medir(algo, n1)
         r2, _ = medir(algo, n2)
-        print(f"  {nombre:<15} | {r1:<13} | {r2:<14} | {crece}")
+        print(f"  {nombre:<15} | {n1:>3} / {r1:<8} | {n2:>3} / {r2:<9} | {crece}")
 
     print()
     print("=" * 80)
